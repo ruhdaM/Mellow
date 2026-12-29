@@ -1,0 +1,21 @@
+.app-layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar-overlay {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .sidebar-overlay {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background-color: rgba(0, 0, 0, 0.35);
+        backdrop-filter: blur(3px);
+        border: none;
+        z-index: 999;
+        cursor: pointer;
+    }
+}
