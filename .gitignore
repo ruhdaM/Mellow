@@ -22,3 +22,7 @@ Thumbs.db
 
 # Personal practice files
 backend/practice.py
+
+# Local testing files
+backend/test_db.py
+backend/tempCodeRunnerFile.py

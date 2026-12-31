@@ -10,10 +10,14 @@ function Dashboard({ onOpen }) {
   const [attempt, setAttempt] = useState(0);
   const [isCheckInOpen, setIsCheckInOpen] = useState(false);
   const [checkIn, setCheckIn] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [checkInError, setCheckInError] = useState("");
 
   const handleRetry = () => {
     setBackendStatus("Connecting...");
     setAttempt((prev) => prev + 1);
+    setIsLoading(true);
+    setCheckInError("");
   };
 
   const openCheckIn = () => {
@@ -27,6 +31,7 @@ function Dashboard({ onOpen }) {
   const handleCheckInSuccess = (data) => {
     setCheckIn(data);
     closeCheckIn();
+    setCheckInError("");
   };
 
   useEffect(() => {
@@ -58,6 +63,41 @@ function Dashboard({ onOpen }) {
     };
 
     checkBackend();
+
+    return () => {
+      ignore = true;
+    };
+  }, [attempt]);
+
+  useEffect(() => {
+    let ignore = false;
+
+    const fetchLatestCheckIn = async () => {
+      try {
+        const response = await fetch("http://localhost:8000/checkins/latest");
+
+        if (!response.ok) {
+          throw new Error(`HTTP Error: ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        if (ignore) return;
+
+        setCheckInError("");
+        setCheckIn(data.data);
+      } catch (error) {
+        if (ignore) return;
+        console.log(error.message);
+        setCheckInError("Failed to load your latest check-in.");
+      } finally {
+        if (!ignore) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    fetchLatestCheckIn();
 
     return () => {
       ignore = true;
@@ -120,16 +160,22 @@ function Dashboard({ onOpen }) {
           <MetricCard
             key={metric.title}
             title={metric.title}
-            value={metric.value}
-            unit={metric.unit}
+            value={isLoading ? "..." : metric.value}
+            unit={isLoading ? "" : metric.unit}
             icon={metric.icon}
           />
         ))}
       </section>
 
+      {checkInError && (
+        <p className="error-message" role="alert">
+          {checkInError}
+        </p>
+      )}
+
       <p>Backend: {backendStatus}</p>
 
-      {backendStatus === "Disconnected" && (
+      {(backendStatus === "Disconnected" || checkInError) && (
         <button className="retry-button" onClick={handleRetry}>
           Retry Connection
         </button>
