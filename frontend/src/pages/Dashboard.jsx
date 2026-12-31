@@ -3,14 +3,30 @@ import { Plus, Smile, Moon, Zap, Brain, Menu } from "lucide-react";
 import getGreeting from "../utils/getGreeting";
 import MetricCard from "../components/dashboard/MetricCard";
 import { useState, useEffect } from "react";
+import CheckInModal from "../components/checkin/CheckInModal";
 
 function Dashboard({ onOpen }) {
   const [backendStatus, setBackendStatus] = useState("Connecting...");
   const [attempt, setAttempt] = useState(0);
+  const [isCheckInOpen, setIsCheckInOpen] = useState(false);
+  const [checkIn, setCheckIn] = useState(null);
 
   const handleRetry = () => {
     setBackendStatus("Connecting...");
     setAttempt((prev) => prev + 1);
+  };
+
+  const openCheckIn = () => {
+    setIsCheckInOpen(true);
+  };
+
+  const closeCheckIn = () => {
+    setIsCheckInOpen(false);
+  };
+
+  const handleCheckInSuccess = (data) => {
+    setCheckIn(data);
+    closeCheckIn();
   };
 
   useEffect(() => {
@@ -54,25 +70,25 @@ function Dashboard({ onOpen }) {
   const metrics = [
     {
       title: "Mood",
-      value: "Good",
+      value: checkIn?.mood ?? "-",
       unit: "",
       icon: Smile,
     },
     {
       title: "Sleep",
-      value: 7.5,
+      value: checkIn?.sleep ?? "-",
       unit: "hrs",
       icon: Moon,
     },
     {
       title: "Energy",
-      value: 8,
+      value: checkIn?.energy ?? "-",
       unit: "/10",
       icon: Zap,
     },
     {
       title: "Stress",
-      value: 3,
+      value: checkIn?.stress ?? "-",
       unit: "/10",
       icon: Brain,
     },
@@ -94,7 +110,7 @@ function Dashboard({ onOpen }) {
           </h1>
           <p className="dashboard-subtitle">Here's how you're doing today.</p>
         </div>
-        <button className="checkin-button">
+        <button className="checkin-button" onClick={openCheckIn}>
           <Plus size={18} strokeWidth={2} />
           Daily Check-in
         </button>
@@ -117,6 +133,10 @@ function Dashboard({ onOpen }) {
         <button className="retry-button" onClick={handleRetry}>
           Retry Connection
         </button>
+      )}
+
+      {isCheckInOpen && (
+        <CheckInModal onClose={closeCheckIn} onSuccess={handleCheckInSuccess} />
       )}
     </main>
   );

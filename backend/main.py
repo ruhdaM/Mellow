@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from schemas import CheckInCreate
 
 app = FastAPI(
     title="Mellow API",
@@ -29,5 +30,12 @@ def root():
 def health():
     return {
         "status": "healthy"
+    }
+
+@app.post("/checkins")
+def create_checkin(checkin: CheckInCreate):
+    return {
+        "message": "Check-in submitted successfully",
+        "data": checkin
     }
 
